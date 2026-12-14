@@ -22,3 +22,10 @@ async function fetchFromApi(endpoint, signal) {
 export async function fetchTrains(signal) {
   return fetchFromApi('/trains', signal);
 }
+
+/**
+ * Fetches all flight records from the JSON Server /flights endpoint.
+ */
+export async function fetchFlights(signal) {
+  return fetchFromApi('/flights', signal);
+}

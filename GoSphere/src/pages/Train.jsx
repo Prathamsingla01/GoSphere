@@ -309,7 +309,7 @@ function SortBar({ sortBy, onSortChange }) {
           key={option.key}
           className={sortBy === option.key ? "sort-btn active" : "sort-btn"}
           onClick={() => onSortChange(option.key)}
-          >
+        >
           {option.label}
         </button>
       ))}
@@ -364,7 +364,7 @@ function TrainBenefits() {
     },
   ];
   return (
-    
+
     <section className="benefits-section">
       <h2>Why Travel by Train?</h2>
       <div className="benefits-grid">
