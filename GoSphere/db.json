@@ -1,0 +1,404 @@
+{
+  "trains": [
+    {
+      "id": 1,
+      "name": "Vande Bharat Express",
+      "number": "22439",
+      "from": "Delhi",
+      "to": "Chandigarh",
+      "depTime": "06:00 AM",
+      "arrTime": "09:20 AM",
+      "durationLabel": "3h 20m",
+      "durationMinutes": 200,
+      "price": 850,
+      "classes": ["Executive Chair Car", "AC Chair Car"],
+      "score": {
+        "overall": 94,
+        "speed": 96,
+        "value": 82,
+        "comfort": 95,
+        "eco": 90
+      },
+      "facilities": ["❄️ AC", "🔌 Charging", "🍽️ Food", "🪑 Comfortable Seating"],
+      "stops": [
+        { "station": "Delhi", "time": "06:00 AM", "gap": null },
+        { "station": "Ambala Cantt", "time": "07:10 AM", "gap": "1h 10m" },
+        { "station": "Chandigarh", "time": "09:20 AM", "gap": "2h 10m" }
+      ]
+    },
+    {
+      "id": 2,
+      "name": "Shatabdi Express",
+      "number": "12005",
+      "from": "Delhi",
+      "to": "Chandigarh",
+      "depTime": "07:40 AM",
+      "arrTime": "10:45 AM",
+      "durationLabel": "3h 05m",
+      "durationMinutes": 185,
+      "price": 720,
+      "classes": ["AC Chair Car", "Executive Chair Car"],
+      "score": {
+        "overall": 89,
+        "speed": 88,
+        "value": 85,
+        "comfort": 88,
+        "eco": 84
+      },
+      "facilities": ["❄️ AC", "🔌 Charging", "🍽️ Food"],
+      "stops": [
+        { "station": "Delhi", "time": "07:40 AM", "gap": null },
+        { "station": "Ambala Cantt", "time": "08:55 AM", "gap": "1h 15m" },
+        { "station": "Chandigarh", "time": "10:45 AM", "gap": "1h 50m" }
+      ]
+    },
+    {
+      "id": 3,
+      "name": "Kalka Shatabdi",
+      "number": "12011",
+      "from": "Delhi",
+      "to": "Chandigarh",
+      "depTime": "07:20 AM",
+      "arrTime": "10:35 AM",
+      "durationLabel": "3h 15m",
+      "durationMinutes": 195,
+      "price": 690,
+      "classes": ["AC Chair Car", "Executive Chair Car"],
+      "score": {
+        "overall": 86,
+        "speed": 85,
+        "value": 80,
+        "comfort": 87,
+        "eco": 85
+      },
+      "facilities": ["❄️ AC", "🔌 Charging", "🍽️ Food"],
+      "stops": [
+        { "station": "Delhi", "time": "07:20 AM", "gap": null },
+        { "station": "Ambala Cantt", "time": "08:40 AM", "gap": "1h 20m" },
+        { "station": "Chandigarh", "time": "10:35 AM", "gap": "1h 55m" }
+      ]
+    },
+    {
+      "id": 4,
+      "name": "Shan-e-Punjab Express",
+      "number": "12497",
+      "from": "Delhi",
+      "to": "Chandigarh",
+      "depTime": "06:50 AM",
+      "arrTime": "10:30 AM",
+      "durationLabel": "3h 40m",
+      "durationMinutes": 220,
+      "price": 480,
+      "classes": ["AC 2 Tier", "AC 3 Tier", "Sleeper"],
+      "score": {
+        "overall": 78,
+        "speed": 80,
+        "value": 88,
+        "comfort": 75,
+        "eco": 82
+      },
+      "facilities": ["❄️ AC", "🔌 Charging", "🪑 Comfortable Seating"],
+      "stops": [
+        { "station": "Delhi", "time": "06:50 AM", "gap": null },
+        { "station": "Ambala Cantt", "time": "08:30 AM", "gap": "1h 40m" },
+        { "station": "Chandigarh", "time": "10:30 AM", "gap": "2h 00m" }
+      ]
+    },
+    {
+      "id": 5,
+      "name": "Jan Shatabdi Express",
+      "number": "12046",
+      "from": "Delhi",
+      "to": "Chandigarh",
+      "depTime": "05:15 AM",
+      "arrTime": "08:50 AM",
+      "durationLabel": "3h 35m",
+      "durationMinutes": 215,
+      "price": 410,
+      "classes": ["AC Chair Car", "Second Sitting"],
+      "score": {
+        "overall": 74,
+        "speed": 78,
+        "value": 90,
+        "comfort": 68,
+        "eco": 80
+      },
+      "facilities": ["🔌 Charging", "🪑 Comfortable Seating"],
+      "stops": [
+        { "station": "Delhi", "time": "05:15 AM", "gap": null },
+        { "station": "Ambala Cantt", "time": "06:45 AM", "gap": "1h 30m" },
+        { "station": "Chandigarh", "time": "08:50 AM", "gap": "2h 05m" }
+      ]
+    },
+    {
+      "id": 6,
+      "name": "Himalayan Queen",
+      "number": "14095",
+      "from": "Delhi",
+      "to": "Chandigarh",
+      "depTime": "05:55 AM",
+      "arrTime": "12:15 PM",
+      "durationLabel": "6h 20m",
+      "durationMinutes": 380,
+      "price": 320,
+      "classes": ["AC 3 Tier", "Sleeper", "General"],
+      "score": {
+        "overall": 68,
+        "speed": 55,
+        "value": 92,
+        "comfort": 60,
+        "eco": 88
+      },
+      "facilities": ["🔌 Charging", "🪑 Comfortable Seating"],
+      "stops": [
+        { "station": "Delhi", "time": "05:55 AM", "gap": null },
+        { "station": "Ambala Cantt", "time": "08:20 AM", "gap": "2h 25m" },
+        { "station": "Chandigarh", "time": "12:15 PM", "gap": "3h 55m" }
+      ]
+    }
+  ],
+  "flights": [
+    {
+      "id": 1,
+      "airline": "IndiGo",
+      "flightNumber": "6E 234",
+      "from": "Delhi",
+      "fromCode": "DEL",
+      "to": "Mumbai",
+      "toCode": "BOM",
+      "departureTime": "08:30 AM",
+      "departureHour": 8,
+      "arrivalTime": "10:40 AM",
+      "duration": "2h 10m",
+      "durationMins": 130,
+      "stops": 0,
+      "travelClass": "Economy",
+      "price": 4299,
+      "amenities": ["📶 Entertainment", "🍽️ Meals", "🔌 Charging", "🧳 Cabin Baggage"]
+    },
+    {
+      "id": 2,
+      "airline": "Air India",
+      "flightNumber": "AI 101",
+      "from": "Delhi",
+      "fromCode": "DEL",
+      "to": "Bangalore",
+      "toCode": "BLR",
+      "departureTime": "06:15 AM",
+      "departureHour": 6,
+      "arrivalTime": "09:00 AM",
+      "duration": "2h 45m",
+      "durationMins": 165,
+      "stops": 0,
+      "travelClass": "Business",
+      "price": 8999,
+      "amenities": ["📶 Entertainment", "🍽️ Meals", "🔌 Charging", "🛋️ Lounge Access"]
+    },
+    {
+      "id": 3,
+      "airline": "Vistara",
+      "flightNumber": "UK 955",
+      "from": "Mumbai",
+      "fromCode": "BOM",
+      "to": "Goa",
+      "toCode": "GOA",
+      "departureTime": "07:10 AM",
+      "departureHour": 7,
+      "arrivalTime": "08:35 AM",
+      "duration": "1h 25m",
+      "durationMins": 85,
+      "stops": 0,
+      "travelClass": "Economy",
+      "price": 2599,
+      "amenities": ["🍽️ Meals", "🔌 Charging", "🧳 Cabin Baggage"]
+    },
+    {
+      "id": 4,
+      "airline": "SpiceJet",
+      "flightNumber": "SG 442",
+      "from": "Bangalore",
+      "fromCode": "BLR",
+      "to": "Hyderabad",
+      "toCode": "HYD",
+      "departureTime": "09:15 PM",
+      "departureHour": 21,
+      "arrivalTime": "10:35 PM",
+      "duration": "1h 20m",
+      "durationMins": 80,
+      "stops": 0,
+      "travelClass": "Economy",
+      "price": 2799,
+      "amenities": ["🔌 Charging", "🧳 Cabin Baggage"]
+    },
+    {
+      "id": 5,
+      "airline": "Akasa Air",
+      "flightNumber": "QP 1301",
+      "from": "Delhi",
+      "fromCode": "DEL",
+      "to": "Goa",
+      "toCode": "GOA",
+      "departureTime": "11:40 AM",
+      "departureHour": 11,
+      "arrivalTime": "02:20 PM",
+      "duration": "2h 40m",
+      "durationMins": 160,
+      "stops": 1,
+      "travelClass": "Economy",
+      "price": 4499,
+      "amenities": ["📶 Entertainment", "🍽️ Meals", "🧳 Cabin Baggage"]
+    },
+    {
+      "id": 6,
+      "airline": "Air India",
+      "flightNumber": "AI 202",
+      "from": "Chennai",
+      "fromCode": "MAA",
+      "to": "Delhi",
+      "toCode": "DEL",
+      "departureTime": "05:50 AM",
+      "departureHour": 5,
+      "arrivalTime": "08:35 AM",
+      "duration": "2h 45m",
+      "durationMins": 165,
+      "stops": 0,
+      "travelClass": "Business",
+      "price": 9499,
+      "amenities": ["📶 Entertainment", "🍽️ Meals", "🔌 Charging", "🛋️ Lounge Access"]
+    }
+  ],
+  "buses": [
+    {
+      "id": 1,
+      "operator": "Volvo Multi-Axle",
+      "type": "Sleeper",
+      "from": "Chandigarh",
+      "to": "Delhi",
+      "departureTime": "10:00 PM",
+      "arrivalTime": "05:00 AM",
+      "durationHours": 7,
+      "durationLabel": "7h",
+      "price": 1200,
+      "seatsAvailable": 18,
+      "amenities": ["AC", "Sleeper", "WiFi", "Charging"],
+      "comfortFactors": {
+        "sleeper": true,
+        "ac": true,
+        "wifi": true,
+        "charging": true,
+        "seatQuality": 8
+      },
+      "route": ["Chandigarh", "Karnal", "Panipat", "Delhi"]
+    },
+    {
+      "id": 2,
+      "operator": "Zoom Yatra Express",
+      "type": "Seater",
+      "from": "Chandigarh",
+      "to": "Delhi",
+      "departureTime": "06:30 AM",
+      "arrivalTime": "12:30 PM",
+      "durationHours": 6,
+      "durationLabel": "6h",
+      "price": 650,
+      "seatsAvailable": 32,
+      "amenities": ["AC", "Charging"],
+      "comfortFactors": {
+        "sleeper": false,
+        "ac": true,
+        "wifi": false,
+        "charging": true,
+        "seatQuality": 6
+      },
+      "route": ["Chandigarh", "Ambala", "Panipat", "Delhi"]
+    },
+    {
+      "id": 3,
+      "operator": "HighwayKing Travels",
+      "type": "Non-AC",
+      "from": "Chandigarh",
+      "to": "Delhi",
+      "departureTime": "11:15 PM",
+      "arrivalTime": "06:45 AM",
+      "durationHours": 8,
+      "durationLabel": "7h 30m",
+      "price": 500,
+      "seatsAvailable": 25,
+      "amenities": ["Charging"],
+      "comfortFactors": {
+        "sleeper": false,
+        "ac": false,
+        "wifi": false,
+        "charging": true,
+        "seatQuality": 4
+      },
+      "route": ["Chandigarh", "Rajpura", "Karnal", "Delhi"]
+    },
+    {
+      "id": 4,
+      "operator": "SunCruiser Sleeper",
+      "type": "Sleeper",
+      "from": "Chandigarh",
+      "to": "Delhi",
+      "departureTime": "09:00 PM",
+      "arrivalTime": "03:30 AM",
+      "durationHours": 6,
+      "durationLabel": "6h 30m",
+      "price": 1450,
+      "seatsAvailable": 10,
+      "amenities": ["AC", "Sleeper", "WiFi", "Charging"],
+      "comfortFactors": {
+        "sleeper": true,
+        "ac": true,
+        "wifi": true,
+        "charging": true,
+        "seatQuality": 9
+      },
+      "route": ["Chandigarh", "Panipat", "Sonipat", "Delhi"]
+    },
+    {
+      "id": 5,
+      "operator": "RoadLine Comfort",
+      "type": "Seater",
+      "from": "Chandigarh",
+      "to": "Delhi",
+      "departureTime": "02:00 PM",
+      "arrivalTime": "08:15 PM",
+      "durationHours": 6,
+      "durationLabel": "6h 15m",
+      "price": 800,
+      "seatsAvailable": 21,
+      "amenities": ["AC", "WiFi", "Charging"],
+      "comfortFactors": {
+        "sleeper": false,
+        "ac": true,
+        "wifi": true,
+        "charging": true,
+        "seatQuality": 7
+      },
+      "route": ["Chandigarh", "Karnal", "Delhi"]
+    },
+    {
+      "id": 6,
+      "operator": "GoSphere Express AC",
+      "type": "AC",
+      "from": "Chandigarh",
+      "to": "Delhi",
+      "departureTime": "07:45 AM",
+      "arrivalTime": "01:45 PM",
+      "durationHours": 6,
+      "durationLabel": "6h",
+      "price": 950,
+      "seatsAvailable": 15,
+      "amenities": ["AC", "Charging", "WiFi"],
+      "comfortFactors": {
+        "sleeper": false,
+        "ac": true,
+        "wifi": true,
+        "charging": true,
+        "seatQuality": 7
+      },
+      "route": ["Chandigarh", "Ambala", "Panipat", "Delhi"]
+    }
+  ]
+}

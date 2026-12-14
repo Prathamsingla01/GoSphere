@@ -1,10 +1,11 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { useSearchContext } from "../context/SearchContext.jsx";
 import { useAppContext } from "../context/AppContext.jsx";
 import { useSelector, useDispatch } from "react-redux";
 import { saveTrip, removeTrip } from "../redux/travelSlice.js";
 import BookingForm from "../components/BookingForm.jsx";
 import { validateManualDate } from "../utils/dateUtils.js";
+import { fetchTrains } from "../services/api.js";
 import {
   Train as TrainIcon,
   MapPin,
@@ -16,135 +17,13 @@ import {
   Leaf,
   Clock,
   Star,
+  AlertCircle,
+  RotateCcw,
+  Loader2,
 } from "lucide-react";
 import "../styles/Train.css";
 
-// ============================================
-// DUMMY TRAIN DATA
-// ============================================
-
-const trainsData = [
-  {
-    id: 1,
-    name: "Vande Bharat Express",
-    number: "22439",
-    from: "Delhi",
-    to: "Chandigarh",
-    depTime: "06:00 AM",
-    arrTime: "09:20 AM",
-    durationLabel: "3h 20m",
-    durationMinutes: 200,
-    price: 850,
-    classes: ["Executive Chair Car", "AC Chair Car"],
-    score: { overall: 94, speed: 96, value: 82, comfort: 95, eco: 90 },
-    facilities: ["❄️ AC", "🔌 Charging", "🍽️ Food", "🪑 Comfortable Seating"],
-    stops: [
-      { station: "Delhi", time: "06:00 AM", gap: null },
-      { station: "Ambala Cantt", time: "07:10 AM", gap: "1h 10m" },
-      { station: "Chandigarh", time: "09:20 AM", gap: "2h 10m" },
-    ],
-  },
-  {
-    id: 2,
-    name: "Shatabdi Express",
-    number: "12005",
-    from: "Delhi",
-    to: "Chandigarh",
-    depTime: "07:40 AM",
-    arrTime: "10:45 AM",
-    durationLabel: "3h 05m",
-    durationMinutes: 185,
-    price: 720,
-    classes: ["AC Chair Car", "Executive Chair Car"],
-    score: { overall: 89, speed: 88, value: 85, comfort: 88, eco: 84 },
-    facilities: ["❄️ AC", "🔌 Charging", "🍽️ Food"],
-    stops: [
-      { station: "Delhi", time: "07:40 AM", gap: null },
-      { station: "Ambala Cantt", time: "08:55 AM", gap: "1h 15m" },
-      { station: "Chandigarh", time: "10:45 AM", gap: "1h 50m" },
-    ],
-  },
-  {
-    id: 3,
-    name: "Kalka Shatabdi",
-    number: "12011",
-    from: "Delhi",
-    to: "Chandigarh",
-    depTime: "07:20 AM",
-    arrTime: "10:35 AM",
-    durationLabel: "3h 15m",
-    durationMinutes: 195,
-    price: 690,
-    classes: ["AC Chair Car", "Executive Chair Car"],
-    score: { overall: 86, speed: 85, value: 80, comfort: 87, eco: 85 },
-    facilities: ["❄️ AC", "🔌 Charging", "🍽️ Food"],
-    stops: [
-      { station: "Delhi", time: "07:20 AM", gap: null },
-      { station: "Ambala Cantt", time: "08:40 AM", gap: "1h 20m" },
-      { station: "Chandigarh", time: "10:35 AM", gap: "1h 55m" },
-    ],
-  },
-  {
-    id: 4,
-    name: "Shan-e-Punjab Express",
-    number: "12497",
-    from: "Delhi",
-    to: "Chandigarh",
-    depTime: "06:50 AM",
-    arrTime: "10:30 AM",
-    durationLabel: "3h 40m",
-    durationMinutes: 220,
-    price: 480,
-    classes: ["AC 2 Tier", "AC 3 Tier", "Sleeper"],
-    score: { overall: 78, speed: 80, value: 88, comfort: 75, eco: 82 },
-    facilities: ["❄️ AC", "🔌 Charging", "🪑 Comfortable Seating"],
-    stops: [
-      { station: "Delhi", time: "06:50 AM", gap: null },
-      { station: "Ambala Cantt", time: "08:30 AM", gap: "1h 40m" },
-      { station: "Chandigarh", time: "10:30 AM", gap: "2h 00m" },
-    ],
-  },
-  {
-    id: 5,
-    name: "Jan Shatabdi Express",
-    number: "12046",
-    from: "Delhi",
-    to: "Chandigarh",
-    depTime: "05:15 AM",
-    arrTime: "08:50 AM",
-    durationLabel: "3h 35m",
-    durationMinutes: 215,
-    price: 410,
-    classes: ["AC Chair Car", "Second Sitting"],
-    score: { overall: 74, speed: 78, value: 90, comfort: 68, eco: 80 },
-    facilities: ["🔌 Charging", "🪑 Comfortable Seating"],
-    stops: [
-      { station: "Delhi", time: "05:15 AM", gap: null },
-      { station: "Ambala Cantt", time: "06:45 AM", gap: "1h 30m" },
-      { station: "Chandigarh", time: "08:50 AM", gap: "2h 05m" },
-    ],
-  },
-  {
-    id: 6,
-    name: "Himalayan Queen",
-    number: "14095",
-    from: "Delhi",
-    to: "Chandigarh",
-    depTime: "05:55 AM",
-    arrTime: "12:15 PM",
-    durationLabel: "6h 20m",
-    durationMinutes: 380,
-    price: 320,
-    classes: ["AC 3 Tier", "Sleeper", "General"],
-    score: { overall: 68, speed: 55, value: 92, comfort: 60, eco: 88 },
-    facilities: ["🔌 Charging", "🪑 Comfortable Seating"],
-    stops: [
-      { station: "Delhi", time: "05:55 AM", gap: null },
-      { station: "Ambala Cantt", time: "08:20 AM", gap: "2h 25m" },
-      { station: "Chandigarh", time: "12:15 PM", gap: "3h 55m" },
-    ],
-  },
-];
+// Train records are fetched asynchronously from JSON Server (/trains) via src/services/api.js
 
 
 // ============================================
@@ -506,7 +385,10 @@ function TrainBenefits() {
 // ============================================
 
 export default function Train() {
-  const [searched, setSearched] = useState(false);
+  const [trains, setTrains] = useState([]);
+  const [status, setStatus] = useState("loading");
+  const [errorMessage, setErrorMessage] = useState("");
+  const [retryCount, setRetryCount] = useState(0);
   const [sortBy, setSortBy] = useState("best");
   const [bookingTrip, setBookingTrip] = useState(null);
 
@@ -518,6 +400,45 @@ export default function Train() {
   const { latestSearch, setLatestSearch } = useSearchContext();
   const { recordSearch, recordSeenTicket } = useAppContext();
 
+  // Fetch trains from JSON Server API on mount and when Retry is triggered
+  useEffect(() => {
+    const controller = new AbortController();
+
+    async function loadTrains() {
+      try {
+        const data = await fetchTrains(controller.signal);
+
+        if (!Array.isArray(data)) {
+          throw new Error("Unexpected response format from trains API.");
+        }
+
+        setTrains(data);
+        setStatus(data.length === 0 ? "empty" : "success");
+      } catch (err) {
+        if (err.name === "AbortError") {
+          return;
+        }
+        setTrains([]);
+        setErrorMessage(
+          err.message || "Unable to fetch train schedules from the server."
+        );
+        setStatus("error");
+      }
+    }
+
+    loadTrains();
+
+    return () => {
+      controller.abort();
+    };
+  }, [retryCount]);
+
+  function handleRetry() {
+    setStatus("loading");
+    setErrorMessage("");
+    setRetryCount((prev) => prev + 1);
+  }
+
   function handleSearch(searchValues) {
     setLatestSearch(searchValues);
     recordSearch({
@@ -526,10 +447,9 @@ export default function Train() {
       to: searchValues.to || "Chandigarh",
       date: searchValues.date,
     });
-    if (trainsData && trainsData.length > 0) {
-      recordSeenTicket(trainsData[0]);
+    if (trains.length > 0) {
+      recordSeenTicket(trains[0]);
     }
-    setSearched(true);
   }
 
   // Toggle saving a train journey in Redux store
@@ -573,9 +493,59 @@ export default function Train() {
         key={latestSearch ? `${latestSearch.from}-${latestSearch.to}-${latestSearch.date}` : 'train-search'}
         onSearch={handleSearch}
       />
-      {searched && (
+
+      {status === "loading" && (
+        <section className="results-section" aria-busy="true" aria-live="polite">
+          <div className="train-state-card">
+            <Loader2 size={28} className="train-spinner" />
+            <h3>Loading Train Schedules...</h3>
+            <p>Fetching live routes and travel scores from GoSphere Rail API.</p>
+          </div>
+          <div className="train-list">
+            {[1, 2, 3].map((item) => (
+              <div key={item} className="train-skeleton-card" aria-hidden="true">
+                <div className="skeleton-line skeleton-title" />
+                <div className="skeleton-line skeleton-route" />
+                <div className="skeleton-line skeleton-meta" />
+              </div>
+            ))}
+          </div>
+        </section>
+      )}
+
+      {status === "error" && (
+        <section className="results-section" role="alert">
+          <div className="train-state-card train-state-error">
+            <AlertCircle size={32} className="train-error-icon" />
+            <h3>Unable to Load Train Schedules</h3>
+            <p>{errorMessage}</p>
+            <p className="train-state-hint">
+              Please verify that JSON Server is running on http://localhost:3001.
+            </p>
+            <button
+              type="button"
+              className="train-retry-btn"
+              onClick={handleRetry}
+            >
+              <RotateCcw size={16} /> Retry
+            </button>
+          </div>
+        </section>
+      )}
+
+      {status === "empty" && (
+        <section className="results-section">
+          <div className="train-state-card">
+            <TrainIcon size={32} className="train-empty-icon" />
+            <h3>No Train Records Available</h3>
+            <p>There are currently no train schedules returned for this route.</p>
+          </div>
+        </section>
+      )}
+
+      {status === "success" && (
         <TrainResults
-          trains={trainsData}
+          trains={trains}
           sortBy={sortBy}
           onSortChange={setSortBy}
           onBook={handleBook}
