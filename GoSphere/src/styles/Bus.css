@@ -132,13 +132,14 @@
     }
 }
 
-.hero-title {
+.bus-page .hero-title {
     font-size: 3rem;
     font-weight: 800;
     max-width: 760px;
     margin: 0 auto 18px;
     background: var(--sunset-gradient);
     -webkit-background-clip: text;
+    background-clip: text;
     -webkit-text-fill-color: transparent;
 }
 
@@ -181,7 +182,7 @@
     padding: 32px;
 }
 
-.search-row {
+.bus-page .search-row {
     display: flex;
     align-items: flex-end;
     gap: 16px;
@@ -216,7 +217,7 @@
     outline: 2px solid var(--orange);
 }
 
-.swap-btn {
+.bus-page .swap-btn {
     width: 42px;
     height: 42px;
     border-radius: 50%;
@@ -231,7 +232,7 @@
     justify-content: center;
 }
 
-.swap-btn:hover {
+.bus-page .swap-btn:hover {
     transform: rotate(180deg);
 }
 
@@ -270,7 +271,7 @@
     border-color: transparent;
 }
 
-.search-btn {
+.bus-page .search-btn {
     margin-top: 28px;
     width: 100%;
     padding: 15px;
@@ -283,15 +284,30 @@
 }
 
 @media (max-width: 640px) {
-    .search-row {
+    .bus-page .search-row {
         flex-direction: column;
         align-items: stretch;
     }
 
-    .swap-btn {
+    .bus-page .swap-btn {
         align-self: center;
         transform: rotate(90deg);
     }
+}
+
+.bus-page .bus-route-banner {
+    margin-bottom: 18px;
+    text-align: left;
+}
+
+.bus-page .bus-route-banner h2 {
+    font-size: 1.35rem;
+    margin-bottom: 4px;
+}
+
+.bus-page .bus-route-banner p {
+    font-size: 0.85rem;
+    color: var(--text-muted);
 }
 
 /* ---------- RESULTS ---------- */
@@ -503,7 +519,7 @@
 }
 
 /* ---------- DETAILS MODAL ---------- */
-.modal-overlay {
+.bus-page .modal-overlay {
     position: fixed;
     inset: 0;
     background: rgba(10, 8, 6, 0.75);
@@ -515,7 +531,7 @@
     padding: 20px;
 }
 
-.modal-content {
+.bus-page .modal-content {
     position: relative;
     width: 100%;
     max-width: 460px;
@@ -526,7 +542,7 @@
     text-align: left;
 }
 
-.modal-close {
+.bus-page .modal-close {
     position: absolute;
     top: 16px;
     right: 16px;
@@ -606,19 +622,19 @@
 }
 
 /* ---------- BENEFITS ---------- */
-.benefits-grid {
+.bus-page .benefits-grid {
     display: grid;
     grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
     gap: 24px;
 }
 
-.benefit-card {
+.bus-page .benefit-card {
     padding: 32px 26px;
     text-align: center;
     transition: transform 0.25s ease;
 }
 
-.benefit-card:hover {
+.bus-page .benefit-card:hover {
     transform: translateY(-6px);
 }
 

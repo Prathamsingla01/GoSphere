@@ -16,6 +16,7 @@ const sampleTrip = {
   to: 'Chandigarh',
   depTime: '06:00 AM',
   arrTime: '09:20 AM',
+  travelDate: '25-12-2030',
   price: 1000,
   classes: ['AC Chair Car', 'Executive Chair Car'],
 };
@@ -25,7 +26,7 @@ function BookingObserver() {
   if (!booking) return null;
   return (
     <div data-testid="context-booking">
-      {booking.fullName} - {booking.travelClass} - {booking.totalFare}
+      {booking.fullName} - {booking.travelClass} - {booking.travelDate} - {booking.totalFare}
     </div>
   );
 }
@@ -51,11 +52,14 @@ describe('BookingForm component', () => {
     expect(screen.queryByText('Vande Bharat Express')).not.toBeInTheDocument();
   });
 
-  it('renders trip details, required fields, fare summary, and a disabled submit button initially', () => {
+  it('renders trip details, required fields, fare summary, and enabled submit button', () => {
     renderBookingForm();
 
+    const dialog = screen.getByRole('dialog');
+    expect(dialog).toHaveAttribute('aria-modal', 'true');
     expect(screen.getByRole('heading', { name: 'Vande Bharat Express' })).toBeInTheDocument();
     expect(screen.getByText(/Delhi → Chandigarh/)).toBeInTheDocument();
+    expect(screen.getByText(/25-12-2030/)).toBeInTheDocument();
 
     expect(screen.getByLabelText(/Full Name/i)).toBeInTheDocument();
     expect(screen.getByLabelText(/Phone Number/i)).toBeInTheDocument();
@@ -65,7 +69,7 @@ describe('BookingForm component', () => {
     expect(screen.getByText('Total Amount')).toBeInTheDocument();
 
     const submitButton = screen.getByRole('button', { name: /Confirm Booking/i });
-    expect(submitButton).toBeDisabled();
+    expect(submitButton).toBeEnabled();
   });
 
   it('updates controlled input values when the user types', async () => {
@@ -111,7 +115,7 @@ describe('BookingForm component', () => {
     expect(screen.getByRole('button', { name: /Confirm Booking → ₹3,399/i })).toBeInTheDocument();
   });
 
-  it('shows validation errors for invalid phone number and invalid email address', async () => {
+  it('shows validation errors for empty name, invalid phone number, and invalid email address', async () => {
     const user = userEvent.setup();
     renderBookingForm();
 
@@ -119,6 +123,10 @@ describe('BookingForm component', () => {
     const phoneInput = screen.getByLabelText(/Phone Number/i);
     const emailInput = screen.getByLabelText(/Email Address/i);
     const submitButton = screen.getByRole('button', { name: /Confirm Booking/i });
+
+    // Submitting empty form validates Full Name first
+    await user.click(submitButton);
+    expect(screen.getByRole('alert')).toHaveTextContent('Please enter your full name.');
 
     await user.type(nameInput, 'Rahul Sharma');
     await user.type(phoneInput, '12345');
@@ -140,7 +148,7 @@ describe('BookingForm component', () => {
     );
   });
 
-  it('saves confirmed booking to AppContext, shows confirmation view, and calls onClose on Done', async () => {
+  it('saves confirmed booking with travelDate to AppContext, shows confirmation view, and closes on Done or Escape', async () => {
     const user = userEvent.setup();
     const { onClose } = renderBookingForm();
 
@@ -151,14 +159,15 @@ describe('BookingForm component', () => {
 
     expect(screen.getByRole('heading', { name: /Booking Confirmed!/i })).toBeInTheDocument();
     expect(screen.getByText('Delhi → Chandigarh')).toBeInTheDocument();
+    expect(screen.getByText('25-12-2030')).toBeInTheDocument();
     expect(screen.getByText('Rahul Sharma')).toBeInTheDocument();
     expect(screen.getByText('₹1,200')).toBeInTheDocument();
     expect(screen.getByText('rahul@email.com')).toBeInTheDocument();
     expect(screen.getByTestId('context-booking')).toHaveTextContent(
-      'Rahul Sharma - AC Chair Car - 1200'
+      'Rahul Sharma - AC Chair Car - 25-12-2030 - 1200'
     );
 
-    await user.click(screen.getByRole('button', { name: /Done/i }));
+    await user.keyboard('{Escape}');
     expect(onClose).toHaveBeenCalledTimes(1);
   });
 });

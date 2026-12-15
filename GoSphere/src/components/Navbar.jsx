@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { NavLink } from 'react-router-dom';
 import { useSelector } from 'react-redux';
 import SavedTripsModal from './SavedTripsModal.jsx';
+import BookingForm from './BookingForm.jsx';
 
 const navLinks = [
   { label: 'Home', href: '/' },
@@ -13,6 +14,7 @@ const navLinks = [
 function Navbar() {
   const [menuOpen, setMenuOpen] = useState(false);
   const [savedModalOpen, setSavedModalOpen] = useState(false);
+  const [tripToBook, setTripToBook] = useState(null);
 
   // Read saved trips count from Redux store using useSelector
   const savedCount = useSelector((state) => state.travel.savedTrips.length);
@@ -64,6 +66,7 @@ function Navbar() {
 
           {/* Hamburger button, only visible on mobile */}
           <button
+            type="button"
             className={`navbar-toggle ${menuOpen ? 'is-open' : ''}`}
             onClick={toggleMenu}
             aria-label="Toggle menu"
@@ -112,6 +115,15 @@ function Navbar() {
       <SavedTripsModal
         isOpen={savedModalOpen}
         onClose={() => setSavedModalOpen(false)}
+        onBookTrip={(trip) => setTripToBook(trip)}
+      />
+
+      {/* Booking modal opened directly from a shortlisted trip */}
+      <BookingForm
+        key={tripToBook ? `saved-${tripToBook.id}-${tripToBook.price}` : 'saved-booking-modal'}
+        trip={tripToBook}
+        isOpen={Boolean(tripToBook)}
+        onClose={() => setTripToBook(null)}
       />
     </>
   );

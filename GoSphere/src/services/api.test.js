@@ -1,5 +1,5 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
-import { fetchTrains, fetchFlights, fetchBuses } from './api.js';
+import { fetchTrains, fetchFlights, fetchBuses, resolveApiUrl } from './api.js';
 
 describe('GoSphere API service', () => {
     let mockFetch;
@@ -109,5 +109,38 @@ describe('GoSphere API service', () => {
         expect(mockFetch).toHaveBeenCalledWith('http://localhost:3001/trains', {
             signal: controller.signal,
         });
+    });
+
+    it('resolves local JSON Server URL in development when VITE_API_BASE_URL is unset', () => {
+        expect(resolveApiUrl('trains', { PROD: false, VITE_API_BASE_URL: '' })).toBe(
+            'http://localhost:3001/trains'
+        );
+    });
+
+    it('resolves static JSON fallback URLs in production when VITE_API_BASE_URL is unset', () => {
+        expect(resolveApiUrl('trains', { PROD: true, VITE_API_BASE_URL: '' })).toBe(
+            '/data/trains.json'
+        );
+        expect(resolveApiUrl('flights', { PROD: true })).toBe('/data/flights.json');
+        expect(resolveApiUrl('buses', { PROD: true })).toBe('/data/buses.json');
+    });
+
+    it('uses configured VITE_API_BASE_URL and strips trailing slashes', async () => {
+        vi.stubEnv('VITE_API_BASE_URL', 'https://api.gosphere.example/');
+        const sampleTrains = [{ id: 1, name: 'Vande Bharat Express', price: 850 }];
+        mockFetch.mockResolvedValueOnce({
+            ok: true,
+            json: vi.fn().mockResolvedValueOnce(sampleTrains),
+        });
+
+        try {
+            const result = await fetchTrains();
+            expect(mockFetch).toHaveBeenCalledWith('https://api.gosphere.example/trains', {
+                signal: undefined,
+            });
+            expect(result).toEqual(sampleTrains);
+        } finally {
+            vi.unstubAllEnvs();
+        }
     });
 });

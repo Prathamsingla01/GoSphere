@@ -1,5 +1,7 @@
+import { useRef } from 'react';
 import { useSelector, useDispatch } from 'react-redux';
 import { removeTrip, clearSavedTrips } from '../redux/travelSlice.js';
+import { useModalAccessibility } from '../hooks/useModalAccessibility.js';
 
 function SavedTripsModal({ isOpen, onClose, onBookTrip }) {
   // Read saved trips list from Redux store state using useSelector
@@ -7,25 +9,41 @@ function SavedTripsModal({ isOpen, onClose, onBookTrip }) {
 
   // Get dispatch function to dispatch Redux actions
   const dispatch = useDispatch();
+  const closeButtonRef = useRef(null);
+
+  useModalAccessibility(isOpen, onClose, closeButtonRef);
 
   if (!isOpen) return null;
 
   return (
     <div className="modal-overlay" onClick={onClose}>
-      <div className="modal-content glass-card" onClick={(e) => e.stopPropagation()}>
-        <button className="modal-close" onClick={onClose} aria-label="Close modal">
+      <div
+        className="modal-content glass-card"
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="saved-trips-modal-title"
+        onClick={(e) => e.stopPropagation()}
+      >
+        <button
+          ref={closeButtonRef}
+          type="button"
+          className="modal-close"
+          onClick={onClose}
+          aria-label="Close modal"
+        >
           ✕
         </button>
 
         <div className="modal-header-row">
           <div>
             <span className="badge-pill">Redux Toolkit State</span>
-            <h2 style={{ fontSize: '22px', marginTop: '6px' }}>
+            <h2 id="saved-trips-modal-title" style={{ fontSize: '22px', marginTop: '6px' }}>
               Shortlisted Journeys ({savedTrips.length})
             </h2>
           </div>
           {savedTrips.length > 0 && (
             <button
+              type="button"
               className="btn-ghost"
               style={{ fontSize: '12px', padding: '6px 14px' }}
               onClick={() => dispatch(clearSavedTrips())}
@@ -75,6 +93,7 @@ function SavedTripsModal({ isOpen, onClose, onBookTrip }) {
                 <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
                   {onBookTrip && (
                     <button
+                      type="button"
                       className="btn-primary"
                       style={{ padding: '6px 14px', fontSize: '12px' }}
                       onClick={() => {
@@ -86,6 +105,7 @@ function SavedTripsModal({ isOpen, onClose, onBookTrip }) {
                     </button>
                   )}
                   <button
+                    type="button"
                     className="btn-ghost"
                     style={{ padding: '6px 10px', fontSize: '12px', borderColor: 'rgba(239, 68, 68, 0.4)', color: '#f87171' }}
                     onClick={() => dispatch(removeTrip(trip.id))}

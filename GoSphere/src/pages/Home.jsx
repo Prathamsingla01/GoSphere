@@ -1,6 +1,7 @@
-import { useState } from 'react'
+import { useState, useRef } from 'react'
 import { Link } from 'react-router-dom'
 import { useSearchContext } from '../context/SearchContext.jsx'
+import ActiveBookingBanner from '../components/ActiveBookingBanner.jsx'
 import '../styles/Home.css'
 
 // ============================================
@@ -19,7 +20,7 @@ const modes = [
   },
   {
     id: 'flights',
-    icon: 'flights',
+    icon: '✈️',
     title: 'Flights',
     description: 'Discover faster ways to reach your destination.',
     buttonLabel: 'Explore Flights',
@@ -97,14 +98,7 @@ const features = [
 // HELPER SUB-COMPONENTS
 // ============================================
 
-function Hero() {
-  function scrollToModes() {
-    const section = document.getElementById('travel-modes')
-    if (section) {
-      section.scrollIntoView({ behavior: 'smooth' })
-    }
-  }
-
+function Hero({ onExploreClick }) {
   return (
     <section className="hero">
       <div className="container hero-inner">
@@ -115,7 +109,7 @@ function Hero() {
             Compare and explore different ways to travel — all in one place.
           </p>
           <div className="hero-actions">
-            <button className="btn-primary" onClick={scrollToModes}>
+            <button type="button" className="btn-primary" onClick={onExploreClick}>
               Start Exploring <span aria-hidden="true">→</span>
             </button>
           </div>
@@ -156,7 +150,7 @@ function TravelCard({ icon, title, description, buttonLabel, accent, to, id }) {
   return (
     <Link id={id} to={to} className={`travel-card glass-card ${accent}`}>
       <div className="travel-card-icon">
-        {icon === 'flights' ? '✈️' : icon}
+        {icon}
       </div>
       <h3 className="travel-card-title">{title}</h3>
       <p className="travel-card-desc">{description}</p>
@@ -167,9 +161,9 @@ function TravelCard({ icon, title, description, buttonLabel, accent, to, id }) {
   )
 }
 
-function TravelModes() {
+function TravelModes({ sectionRef }) {
   return (
-    <section className="section travel-modes" id="travel-modes">
+    <section ref={sectionRef} className="section travel-modes" id="travel-modes">
       <div className="container">
         <div className="section-head">
           <span className="eyebrow">✦ Choose your way to go</span>
@@ -208,6 +202,7 @@ function TravelAssistant() {
         <div className="priority-options">
           {priorities.map((option) => (
             <button
+              type="button"
               key={option.key}
               className={`priority-btn ${selected === option.key ? 'is-selected' : ''}`}
               onClick={() => setSelected(option.key)}
@@ -344,13 +339,23 @@ function RecentBusSearch() {
 // ============================================
 
 function Home() {
+  const travelModesRef = useRef(null)
+
+  function handleExploreClick() {
+    const section = travelModesRef.current
+    if (section && typeof section.scrollIntoView === 'function') {
+      section.scrollIntoView({ behavior: 'smooth' })
+    }
+  }
+
   return (
     <div className="home-page">
-      <Hero />
+      <Hero onExploreClick={handleExploreClick} />
+      <ActiveBookingBanner />
       <RecentTrainSearch />
       <RecentFlightSearch />
       <RecentBusSearch />
-      <TravelModes />
+      <TravelModes sectionRef={travelModesRef} />
       <TravelAssistant />
       <WhyGoSphere />
     </div>

@@ -33,6 +33,7 @@ function ActiveBookingBanner() {
               <h3>Active Reservation: {booking.bookingId}</h3>
             </div>
             <button
+              type="button"
               className="btn-cancel"
               onClick={cancelBooking}
               title="Cancel this booking and return to recent searches"
@@ -76,7 +77,7 @@ function ActiveBookingBanner() {
             </div>
             <div>
               <span className="detail-label">Journey Date</span>
-              <span className="detail-value">{booking.travelDate}</span>
+              <span className="detail-value">{booking.travelDate || 'Flexible Date'}</span>
             </div>
             <div>
               <span className="detail-label">Passengers & Class</span>
@@ -130,14 +131,36 @@ function ActiveBookingBanner() {
 
   // =========================================================================
   // STATE 2: BEFORE TICKET CONFIRMATION (booking is null)
-  // Shows recent searches and recently viewed / seen ticket
+  // Shows recent searches, recently seen ticket, or clean empty-booking state
   // =========================================================================
   const ticket = recentSeenTicket || recentSeenTickets[0];
+  const hasRecentActivity = (recentSearches && recentSearches.length > 0) || Boolean(ticket);
 
   function getModePath(mode) {
     if (mode === 'Flight') return '/flight';
     if (mode === 'Bus') return '/bus';
     return '/train';
+  }
+
+  if (!hasRecentActivity) {
+    return (
+      <div className="active-booking-container container" id="context-ticket-banner">
+        <div className="active-booking-card recent-ticket-card glass-card">
+          <div className="active-booking-header" style={{ marginBottom: 0 }}>
+            <div className="active-booking-title">
+              <span className="badge-pill context-pill">⚡ Context API State</span>
+              <h3>No Active Booking Yet</h3>
+            </div>
+            <Link to="/train" className="btn-ghost" style={{ padding: '8px 18px', fontSize: '13px' }}>
+              Explore Trips →
+            </Link>
+          </div>
+          <p style={{ marginTop: '10px', fontSize: '14px' }}>
+            Search Trains, Flights, or Buses to inspect a ticket or confirm your reservation.
+          </p>
+        </div>
+      </div>
+    );
   }
 
   return (
@@ -320,6 +343,10 @@ function ActiveBookingBanner() {
             from: ticket.from,
             to: ticket.to,
             price: ticket.price,
+            depTime: ticket.depTime,
+            arrTime: ticket.arrTime,
+            classes: ticket.classes,
+            travelDate: ticket.travelDate || recentSearches[0]?.date || 'Flexible Date',
           }}
           isOpen={isBookingOpen}
           onClose={() => setIsBookingOpen(false)}

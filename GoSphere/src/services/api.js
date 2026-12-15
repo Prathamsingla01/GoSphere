@@ -1,11 +1,33 @@
-const API_BASE_URL = 'http://localhost:3001';
+const DEFAULT_LOCAL_API_URL = 'http://localhost:3001';
 
 /**
- * Fetches JSON data from a GoSphere API endpoint with HTTP error handling
+ * Resolves the request URL for a travel collection ('trains', 'flights', or 'buses').
+ * 1. If VITE_API_BASE_URL is set, requests `${baseUrl}/${resource}`.
+ * 2. In production without VITE_API_BASE_URL, falls back to `/data/${resource}.json`.
+ * 3. In local development without VITE_API_BASE_URL, defaults to `http://localhost:3001/${resource}`.
+ */
+export function resolveApiUrl(resource, env = import.meta.env) {
+  const configuredBaseUrl = env?.VITE_API_BASE_URL?.trim();
+
+  if (configuredBaseUrl) {
+    const cleanBaseUrl = configuredBaseUrl.replace(/\/+$/, '');
+    return `${cleanBaseUrl}/${resource}`;
+  }
+
+  if (env?.PROD) {
+    return `/data/${resource}.json`;
+  }
+
+  return `${DEFAULT_LOCAL_API_URL}/${resource}`;
+}
+
+/**
+ * Fetches JSON data from a GoSphere data source with HTTP error handling
  * and optional AbortController signal support.
  */
-async function fetchFromApi(endpoint, signal) {
-  const response = await fetch(`${API_BASE_URL}${endpoint}`, { signal });
+async function fetchFromApi(resource, signal) {
+  const url = resolveApiUrl(resource);
+  const response = await fetch(url, { signal });
 
   if (!response.ok) {
     throw new Error(
@@ -17,22 +39,22 @@ async function fetchFromApi(endpoint, signal) {
 }
 
 /**
- * Fetches all train records from the JSON Server /trains endpoint.
+ * Fetches all sample train records from JSON Server or static fallback JSON.
  */
 export async function fetchTrains(signal) {
-  return fetchFromApi('/trains', signal);
+  return fetchFromApi('trains', signal);
 }
 
 /**
- * Fetches all flight records from the JSON Server /flights endpoint.
+ * Fetches all sample flight records from JSON Server or static fallback JSON.
  */
 export async function fetchFlights(signal) {
-  return fetchFromApi('/flights', signal);
+  return fetchFromApi('flights', signal);
 }
 
 /**
- * Fetches all bus records from the JSON Server /buses endpoint.
+ * Fetches all sample bus records from JSON Server or static fallback JSON.
  */
 export async function fetchBuses(signal) {
-  return fetchFromApi('/buses', signal);
+  return fetchFromApi('buses', signal);
 }

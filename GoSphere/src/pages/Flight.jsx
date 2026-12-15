@@ -1,10 +1,13 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useMemo, useRef, useCallback } from 'react';
+import { useParams } from 'react-router-dom';
 import { useSearchContext } from '../context/SearchContext.jsx';
 import { useAppContext } from '../context/AppContext.jsx';
 import { useSelector, useDispatch } from 'react-redux';
 import { saveTrip, removeTrip } from '../redux/travelSlice.js';
 import BookingForm from '../components/BookingForm.jsx';
 import { validateManualDate } from '../utils/dateUtils.js';
+import { matchesPlaceQuery } from '../utils/searchUtils.js';
+import { useModalAccessibility } from '../hooks/useModalAccessibility.js';
 import { fetchFlights } from '../services/api.js';
 import { Loader2, AlertCircle, RotateCcw, Plane } from 'lucide-react';
 import '../styles/Flight.css';
@@ -23,6 +26,7 @@ function PassengerSelector({ adults, onIncrement, onDecrement }) {
         className="passenger-btn"
         onClick={onDecrement}
         disabled={adults <= 1}
+        aria-label="Decrease passenger count"
       >
         −
       </button>
@@ -32,6 +36,7 @@ function PassengerSelector({ adults, onIncrement, onDecrement }) {
         className="passenger-btn"
         onClick={onIncrement}
         disabled={adults >= 6}
+        aria-label="Increase passenger count"
       >
         +
       </button>
@@ -135,8 +140,9 @@ function FlightSearch({ onSearch }) {
         <form className="flight-search-card glass-card" onSubmit={handleSubmit} noValidate>
           <div className="search-row">
             <div className="search-field">
-              <label>From</label>
+              <label htmlFor="flight-from">From</label>
               <input
+                id="flight-from"
                 type="text"
                 value={fromCity}
                 onChange={(e) => {
@@ -157,8 +163,9 @@ function FlightSearch({ onSearch }) {
             </button>
 
             <div className="search-field">
-              <label>To</label>
+              <label htmlFor="flight-to">To</label>
               <input
+                id="flight-to"
                 type="text"
                 value={toCity}
                 onChange={(e) => {
@@ -172,8 +179,9 @@ function FlightSearch({ onSearch }) {
 
           <div className="search-row search-row-secondary">
             <div className="search-field">
-              <label>Departure Date</label>
+              <label htmlFor="flight-date">Departure Date</label>
               <input
+                id="flight-date"
                 type="text"
                 placeholder="DD-MM-YYYY"
                 value={date}
@@ -290,7 +298,11 @@ function FlightCard({ flight, badges, onViewDetails, onSave, isSaved }) {
           >
             {isSaved ? '✓ Saved' : '★ Save'}
           </button>
-          <button className="btn btn-primary" onClick={() => onViewDetails(flight)}>
+          <button
+            type="button"
+            className="btn btn-primary"
+            onClick={() => onViewDetails(flight)}
+          >
             View Flight →
           </button>
         </div>
@@ -300,19 +312,34 @@ function FlightCard({ flight, badges, onViewDetails, onSave, isSaved }) {
 }
 
 function FlightDetails({ flight, onClose, onBook }) {
+  const closeButtonRef = useRef(null);
+  useModalAccessibility(Boolean(flight), onClose, closeButtonRef);
+
   const stopsLabel = flight.stops === 0 ? 'Non-stop' : `${flight.stops} stop${flight.stops > 1 ? 's' : ''}`;
 
   return (
     <div className="details-overlay" onClick={onClose}>
-      <div className="details-modal glass-card" onClick={(e) => e.stopPropagation()}>
-        <button className="details-close" onClick={onClose} aria-label="Close">
+      <div
+        className="details-modal glass-card"
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="flight-details-title"
+        onClick={(e) => e.stopPropagation()}
+      >
+        <button
+          ref={closeButtonRef}
+          type="button"
+          className="details-close"
+          onClick={onClose}
+          aria-label="Close"
+        >
           ✕
         </button>
 
         <div className="details-header">
           <div className="airline-icon">✈️</div>
           <div>
-            <div className="airline-name">{flight.airline}</div>
+            <div id="flight-details-title" className="airline-name">{flight.airline}</div>
             <div className="airline-number">{flight.flightNumber}</div>
           </div>
         </div>
@@ -376,6 +403,7 @@ function FlightDetails({ flight, onClose, onBook }) {
         <div className="details-footer">
           <div className="flight-price">💰 ₹{flight.price.toLocaleString('en-IN')}</div>
           <button
+            type="button"
             className="btn btn-primary"
             onClick={() => {
               onClose();
@@ -431,35 +459,64 @@ function FlightBenefits() {
   );
 }
 
-function FlightResults({ flights, tripInfo, onSave, onBook, savedTrips }) {
+function FlightResults({
+  flights,
+  allFlights,
+  routeFlightId,
+  hasActiveSearch,
+  tripInfo,
+  onSave,
+  onBook,
+  onResetSearch,
+  savedTrips,
+}) {
   const [sortBy, setSortBy] = useState('default');
   const [selectedFlight, setSelectedFlight] = useState(null);
+  const [dismissedRouteId, setDismissedRouteId] = useState(null);
 
-  if (!flights || flights.length === 0) {
-    return null;
-  }
+  const badgeLeaders = useMemo(() => {
+    if (!flights || flights.length === 0) return null;
+    const cheapestFlight = flights.reduce((a, b) => (b.price < a.price ? b : a));
+    const fastestFlight = flights.reduce((a, b) => (b.durationMins < a.durationMins ? b : a));
+    const bestValueFlight = flights.reduce((a, b) =>
+      b.price / b.durationMins < a.price / a.durationMins ? b : a
+    );
+    return { cheapestFlight, fastestFlight, bestValueFlight };
+  }, [flights]);
 
-  const cheapestFlight = flights.reduce((a, b) => (b.price < a.price ? b : a));
-  const fastestFlight = flights.reduce((a, b) => (b.durationMins < a.durationMins ? b : a));
-  const bestValueFlight = flights.reduce((a, b) =>
-    b.price / b.durationMins < a.price / a.durationMins ? b : a
-  );
+  const sortedFlights = useMemo(() => {
+    if (!flights || flights.length === 0) return [];
+    return [...flights].sort((a, b) => {
+      if (sortBy === 'cheapest') return a.price - b.price;
+      if (sortBy === 'fastest') return a.durationMins - b.durationMins;
+      if (sortBy === 'value') return a.price / a.durationMins - b.price / b.durationMins;
+      return 0;
+    });
+  }, [flights, sortBy]);
+
+  const routeSelectedFlight =
+    routeFlightId && dismissedRouteId !== routeFlightId
+      ? (allFlights || flights).find((f) => String(f.id) === String(routeFlightId)) || null
+      : null;
+
+  const activeModalFlight = selectedFlight || routeSelectedFlight;
+
+  const handleCloseDetails = useCallback(() => {
+    setSelectedFlight(null);
+    if (routeFlightId) {
+      setDismissedRouteId(routeFlightId);
+    }
+  }, [routeFlightId]);
 
   function getBadges(flight) {
+    if (!badgeLeaders) return [];
     const badges = [];
-    if (flight.id === fastestFlight.id) badges.push('⚡ Fastest Flight');
-    if (flight.id === cheapestFlight.id) badges.push('💰 Best Price');
-    if (flight.id === bestValueFlight.id) badges.push('⭐ Best Value');
+    if (flight.id === badgeLeaders.fastestFlight.id) badges.push('⚡ Fastest Flight');
+    if (flight.id === badgeLeaders.cheapestFlight.id) badges.push('💰 Best Price');
+    if (flight.id === badgeLeaders.bestValueFlight.id) badges.push('⭐ Best Value');
     if (flight.departureHour >= 5 && flight.departureHour < 11) badges.push('🌅 Morning Choice');
     return badges;
   }
-
-  const sortedFlights = [...flights].sort((a, b) => {
-    if (sortBy === 'cheapest') return a.price - b.price;
-    if (sortBy === 'fastest') return a.durationMins - b.durationMins;
-    if (sortBy === 'value') return a.price / a.durationMins - b.price / b.durationMins;
-    return 0;
-  });
 
   return (
     <section className="flight-results-section">
@@ -477,18 +534,21 @@ function FlightResults({ flights, tripInfo, onSave, onBook, savedTrips }) {
 
           <div className="sort-buttons">
             <button
+              type="button"
               className={sortBy === 'cheapest' ? 'btn btn-outline active' : 'btn btn-outline'}
               onClick={() => setSortBy('cheapest')}
             >
               💰 Cheapest
             </button>
             <button
+              type="button"
               className={sortBy === 'fastest' ? 'btn btn-outline active' : 'btn btn-outline'}
               onClick={() => setSortBy('fastest')}
             >
               ⚡ Fastest
             </button>
             <button
+              type="button"
               className={sortBy === 'value' ? 'btn btn-outline active' : 'btn btn-outline'}
               onClick={() => setSortBy('value')}
             >
@@ -497,27 +557,46 @@ function FlightResults({ flights, tripInfo, onSave, onBook, savedTrips }) {
           </div>
         </div>
 
-        <div className="flight-results-grid">
-          {sortedFlights.map((flight) => {
-            const isSaved = savedTrips.some((item) => item.id === `flight-${flight.id}`);
-            return (
-              <FlightCard
-                key={flight.id}
-                flight={flight}
-                badges={getBadges(flight)}
-                onViewDetails={setSelectedFlight}
-                onSave={onSave}
-                isSaved={isSaved}
-              />
-            );
-          })}
-        </div>
+        {sortedFlights.length === 0 ? (
+          <div className="flight-state-card glass-card">
+            <Plane size={32} className="flight-empty-icon" />
+            <h3>No Matching Flights Found</h3>
+            <p>
+              No sample {tripInfo.travelClass} flights matched {tripInfo.fromCity} to {tripInfo.toCity}.
+            </p>
+            {hasActiveSearch && (
+              <button
+                type="button"
+                className="btn btn-primary flight-retry-btn"
+                onClick={onResetSearch}
+              >
+                Show All Flights
+              </button>
+            )}
+          </div>
+        ) : (
+          <div className="flight-results-grid">
+            {sortedFlights.map((flight) => {
+              const isSaved = savedTrips.some((item) => item.id === `flight-${flight.id}`);
+              return (
+                <FlightCard
+                  key={flight.id}
+                  flight={flight}
+                  badges={getBadges(flight)}
+                  onViewDetails={setSelectedFlight}
+                  onSave={onSave}
+                  isSaved={isSaved}
+                />
+              );
+            })}
+          </div>
+        )}
       </div>
 
-      {selectedFlight && (
+      {activeModalFlight && (
         <FlightDetails
-          flight={selectedFlight}
-          onClose={() => setSelectedFlight(null)}
+          flight={activeModalFlight}
+          onClose={handleCloseDetails}
           onBook={onBook}
         />
       )}
@@ -530,11 +609,12 @@ function FlightResults({ flights, tripInfo, onSave, onBook, savedTrips }) {
 // ============================================
 
 export default function Flight() {
+  const { id: routeFlightId } = useParams();
   const [flights, setFlights] = useState([]);
   const [status, setStatus] = useState('loading');
   const [errorMessage, setErrorMessage] = useState('');
   const [retryCount, setRetryCount] = useState(0);
-  const [tripInfo, setTripInfo] = useState(null);
+  const [activeSearch, setActiveSearch] = useState(null);
   const [bookingTrip, setBookingTrip] = useState(null);
 
   // Redux Toolkit hooks
@@ -578,6 +658,20 @@ export default function Flight() {
     };
   }, [retryCount]);
 
+  const filteredFlights = useMemo(() => {
+    if (!activeSearch) return flights;
+
+    return flights.filter((flight) => {
+      const routeMatches =
+        matchesPlaceQuery(flight.from, activeSearch.fromCity, flight.fromCode) &&
+        matchesPlaceQuery(flight.to, activeSearch.toCity, flight.toCode);
+      const classMatches =
+        !activeSearch.travelClass ||
+        flight.travelClass.toLowerCase() === activeSearch.travelClass.toLowerCase();
+      return routeMatches && classMatches;
+    });
+  }, [flights, activeSearch]);
+
   function handleRetry() {
     setStatus('loading');
     setErrorMessage('');
@@ -586,7 +680,7 @@ export default function Flight() {
 
   function handleSearch(searchDetails) {
     setLatestFlightSearch(searchDetails);
-    setTripInfo(searchDetails);
+    setActiveSearch(searchDetails);
     recordSearch({
       mode: 'Flight',
       from: searchDetails.fromCity || 'Delhi',
@@ -594,8 +688,16 @@ export default function Flight() {
       date: searchDetails.date,
       travelClass: searchDetails.travelClass,
     });
-    if (flights.length > 0) {
-      recordSeenTicket(flights[0]);
+    const matched = flights.find(
+      (flight) =>
+        matchesPlaceQuery(flight.from, searchDetails.fromCity, flight.fromCode) &&
+        matchesPlaceQuery(flight.to, searchDetails.toCity, flight.toCode) &&
+        flight.travelClass.toLowerCase() === searchDetails.travelClass.toLowerCase()
+    );
+    if (matched) {
+      recordSeenTicket({ ...matched, mode: 'Flight', travelDate: searchDetails.date });
+    } else if (flights.length > 0) {
+      recordSeenTicket({ ...flights[0], mode: 'Flight', travelDate: searchDetails.date });
     }
   }
 
@@ -615,13 +717,15 @@ export default function Flight() {
           to: flight.to,
           price: flight.price,
           icon: '✈️',
+          travelDate: activeSearch?.date || latestFlightSearch?.date || '',
         })
       );
     }
   }
 
   function handleBook(flight) {
-    recordSeenTicket(flight);
+    const travelDate = activeSearch?.date || latestFlightSearch?.date || '';
+    recordSeenTicket({ ...flight, mode: 'Flight', travelDate });
     setBookingTrip({
       name: `${flight.airline} (${flight.flightNumber})`,
       mode: 'Flight',
@@ -631,10 +735,11 @@ export default function Flight() {
       depTime: flight.departureTime,
       arrTime: flight.arrivalTime,
       classes: ['Economy', 'Premium Economy', 'Business'],
+      travelDate,
     });
   }
 
-  const activeTripInfo = tripInfo || latestFlightSearch || {
+  const activeTripInfo = activeSearch || latestFlightSearch || {
     fromCity: 'Delhi (DEL)',
     toCity: 'Mumbai (BOM)',
     date: '',
@@ -645,10 +750,7 @@ export default function Flight() {
   return (
     <div className="flight-page">
       <FlightHero />
-      <FlightSearch
-        key={latestFlightSearch ? `${latestFlightSearch.fromCity}-${latestFlightSearch.toCity}-${latestFlightSearch.date}` : 'flight-search'}
-        onSearch={handleSearch}
-      />
+      <FlightSearch onSearch={handleSearch} />
 
       {status === 'loading' && (
         <section className="flight-results-section" aria-busy="true" aria-live="polite">
@@ -707,10 +809,14 @@ export default function Flight() {
 
       {status === 'success' && (
         <FlightResults
-          flights={flights}
+          flights={filteredFlights}
+          allFlights={flights}
+          routeFlightId={routeFlightId}
+          hasActiveSearch={Boolean(activeSearch)}
           tripInfo={activeTripInfo}
           onSave={handleSave}
           onBook={handleBook}
+          onResetSearch={() => setActiveSearch(null)}
           savedTrips={savedTrips}
         />
       )}

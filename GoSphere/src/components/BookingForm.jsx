@@ -1,6 +1,7 @@
-import { useState, useContext } from 'react';
+import { useState, useContext, useRef, useCallback } from 'react';
 import { X, Users, Utensils, ShieldCheck, Zap, CheckCircle } from 'lucide-react';
 import { AppContext } from '../context/AppContext.jsx';
+import { useModalAccessibility } from '../hooks/useModalAccessibility.js';
 
 // Class price multipliers matching GoSphere standards
 const classPriceMultiplier = {
@@ -19,7 +20,9 @@ const classPriceMultiplier = {
 };
 
 function BookingForm({ trip, isOpen, onClose }) {
-  const { saveBooking } = useContext(AppContext);
+  const appContext = useContext(AppContext);
+  const saveBooking = appContext?.saveBooking;
+  const closeButtonRef = useRef(null);
 
   // Default classes for fallback
   const availableClasses =
@@ -29,17 +32,35 @@ function BookingForm({ trip, isOpen, onClose }) {
       ? [trip.travelClass]
       : ['Standard', 'Executive Chair Car'];
 
+  const defaultClass = availableClasses[0] || 'Standard';
+
   // Controlled form state
   const [name, setName] = useState('');
   const [phone, setPhone] = useState('');
   const [email, setEmail] = useState('');
   const [passengers, setPassengers] = useState(1);
-  const [selectedClass, setSelectedClass] = useState(availableClasses[0] || 'Standard');
+  const [selectedClass, setSelectedClass] = useState(defaultClass);
   const [addOns, setAddOns] = useState({ meals: false, insurance: false, priority: false });
   const [step, setStep] = useState(1); // 1 = form, 2 = confirmation
   const [error, setError] = useState('');
 
+  const handleClose = useCallback(() => {
+    setName('');
+    setPhone('');
+    setEmail('');
+    setPassengers(1);
+    setSelectedClass(defaultClass);
+    setAddOns({ meals: false, insurance: false, priority: false });
+    setError('');
+    setStep(1);
+    onClose();
+  }, [defaultClass, onClose]);
+
+  useModalAccessibility(isOpen && Boolean(trip), handleClose, closeButtonRef);
+
   if (!isOpen || !trip) return null;
+
+  const travelDate = trip.travelDate || 'Flexible Date';
 
   // Price calculations
   const rawBase = trip.price || 500;
@@ -52,18 +73,6 @@ function BookingForm({ trip, isOpen, onClose }) {
 
   function toggleAddOn(key) {
     setAddOns((prev) => ({ ...prev, [key]: !prev[key] }));
-  }
-
-  function handleClose() {
-    setName('');
-    setPhone('');
-    setEmail('');
-    setPassengers(1);
-    setSelectedClass(availableClasses[0] || 'Standard');
-    setAddOns({ meals: false, insurance: false, priority: false });
-    setError('');
-    setStep(1);
-    onClose();
   }
 
   function handleConfirm(e) {
@@ -85,12 +94,13 @@ function BookingForm({ trip, isOpen, onClose }) {
     setError('');
 
     // Save confirmed booking into Context API
-    saveBooking({
+    saveBooking?.({
       fullName: name.trim(),
       email: email.trim(),
       phone: phone.trim(),
       passengers,
       travelClass: selectedClass,
+      travelDate,
       travelMode: trip.mode || 'Train',
       tripName: trip.name || `${trip.from} → ${trip.to}`,
       from: trip.from,
@@ -109,8 +119,20 @@ function BookingForm({ trip, isOpen, onClose }) {
 
   return (
     <div className="book-modal-overlay" onClick={handleClose}>
-      <div className="book-modal glass-card" onClick={(e) => e.stopPropagation()}>
-        <button className="book-modal-close" onClick={handleClose} aria-label="Close">
+      <div
+        className="book-modal glass-card"
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="booking-modal-title"
+        onClick={(e) => e.stopPropagation()}
+      >
+        <button
+          ref={closeButtonRef}
+          type="button"
+          className="book-modal-close"
+          onClick={handleClose}
+          aria-label="Close"
+        >
           <X size={20} />
         </button>
 
@@ -120,11 +142,14 @@ function BookingForm({ trip, isOpen, onClose }) {
               <span className="book-modal-eyebrow">
                 {categoryEmoji} Book Your Ticket
               </span>
-              <h2 className="book-modal-title">{trip.name}</h2>
+              <h2 id="booking-modal-title" className="book-modal-title">{trip.name}</h2>
               <p className="book-modal-sub">
                 {trip.from} → {trip.to}
                 {trip.depTime && trip.arrTime && (
                   <> &nbsp;·&nbsp; {trip.depTime} – {trip.arrTime}</>
+                )}
+                {trip.travelDate && (
+                  <> &nbsp;·&nbsp; {trip.travelDate}</>
                 )}
               </p>
             </div>
@@ -308,7 +333,6 @@ function BookingForm({ trip, isOpen, onClose }) {
               <button
                 type="submit"
                 className="book-confirm-btn"
-                disabled={!name.trim() || !phone.trim() || !email.trim()}
               >
                 Confirm Booking → ₹{totalPrice.toLocaleString('en-IN')}
               </button>
@@ -320,7 +344,7 @@ function BookingForm({ trip, isOpen, onClose }) {
             <div className="book-success-icon">
               <CheckCircle size={54} />
             </div>
-            <h2>Booking Confirmed! 🎉</h2>
+            <h2 id="booking-modal-title">Booking Confirmed! 🎉</h2>
             <p>
               Your ticket for <strong>{trip.name}</strong> has been booked successfully.
             </p>
@@ -328,6 +352,10 @@ function BookingForm({ trip, isOpen, onClose }) {
               <div className="success-detail-row">
                 <span>Route</span>
                 <strong>{trip.from} → {trip.to}</strong>
+              </div>
+              <div className="success-detail-row">
+                <span>Travel Date</span>
+                <strong>{travelDate}</strong>
               </div>
               <div className="success-detail-row">
                 <span>Passengers</span>
@@ -351,7 +379,7 @@ function BookingForm({ trip, isOpen, onClose }) {
             <p className="book-success-note">
               A confirmation will be sent to <strong>{email}</strong>
             </p>
-            <button className="book-confirm-btn" onClick={handleClose}>
+            <button type="button" className="book-confirm-btn" onClick={handleClose}>
               Done ✓
             </button>
           </div>

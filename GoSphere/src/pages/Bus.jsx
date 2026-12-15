@@ -1,10 +1,13 @@
-import { useState, useEffect } from "react";
+import { useState, useEffect, useMemo, useRef, useCallback } from "react";
+import { useParams } from "react-router-dom";
 import { useSearchContext } from "../context/SearchContext.jsx";
 import { useAppContext } from "../context/AppContext.jsx";
 import { useSelector, useDispatch } from "react-redux";
 import { saveTrip, removeTrip } from "../redux/travelSlice.js";
 import BookingForm from "../components/BookingForm.jsx";
 import { validateManualDate } from "../utils/dateUtils.js";
+import { matchesPlaceQuery } from "../utils/searchUtils.js";
+import { useModalAccessibility } from "../hooks/useModalAccessibility.js";
 import { fetchBuses } from "../services/api.js";
 import { Loader2, AlertCircle, RotateCcw, Bus as BusIcon } from "lucide-react";
 import "../styles/Bus.css";
@@ -100,11 +103,12 @@ function BusSearch({ onSearch }) {
 
   return (
     <section id="bus-search" className="section search-section">
-      <div className="search-panel glass-card">
+      <form className="search-panel glass-card" onSubmit={handleSearchClick} noValidate>
         <div className="search-row">
           <div className="field">
-            <label>From</label>
+            <label htmlFor="bus-from">From</label>
             <input
+              id="bus-from"
               type="text"
               placeholder="Chandigarh"
               value={fromCity}
@@ -115,13 +119,20 @@ function BusSearch({ onSearch }) {
             />
           </div>
 
-          <button className="swap-btn" onClick={handleSwap} title="Swap cities">
+          <button
+            type="button"
+            className="swap-btn"
+            onClick={handleSwap}
+            title="Swap cities"
+            aria-label="Swap cities"
+          >
             ⇄
           </button>
 
           <div className="field">
-            <label>To</label>
+            <label htmlFor="bus-to">To</label>
             <input
+              id="bus-to"
               type="text"
               placeholder="Delhi"
               value={toCity}
@@ -133,8 +144,9 @@ function BusSearch({ onSearch }) {
           </div>
 
           <div className="field">
-            <label>Travel Date</label>
+            <label htmlFor="bus-date">Travel Date</label>
             <input
+              id="bus-date"
               type="text"
               placeholder="DD-MM-YYYY"
               value={date}
@@ -151,6 +163,7 @@ function BusSearch({ onSearch }) {
           <div className="bus-type-options">
             {types.map((type) => (
               <button
+                type="button"
                 key={type}
                 className={busType === type ? "bus-type-btn selected" : "bus-type-btn"}
                 onClick={() => setBusType(type)}
@@ -167,10 +180,10 @@ function BusSearch({ onSearch }) {
           </p>
         )}
 
-        <button className="search-btn" onClick={handleSearchClick}>
+        <button type="submit" className="search-btn">
           Search Buses
         </button>
-      </div>
+      </form>
     </section>
   );
 }
@@ -242,6 +255,7 @@ function BusCard({ bus, onViewDetails, onSave, isSaved }) {
           {isSaved ? "✓ Saved" : "★ Save"}
         </button>
         <button
+          type="button"
           className="view-bus-btn"
           onClick={() => onViewDetails(bus)}
           style={{ flex: 2, marginTop: 0 }}
@@ -253,7 +267,15 @@ function BusCard({ bus, onViewDetails, onSave, isSaved }) {
   );
 }
 
-function BusResults({ buses, onViewDetails, onSave, savedTrips }) {
+function BusResults({
+  buses,
+  activeSearch,
+  selectedBusType,
+  onViewDetails,
+  onSave,
+  onResetSearch,
+  savedTrips,
+}) {
   const [filterType, setFilterType] = useState("all");
   const [sortBy, setSortBy] = useState("best");
 
@@ -269,33 +291,49 @@ function BusResults({ buses, onViewDetails, onSave, savedTrips }) {
     { key: "fast", label: "⚡ Fast Route" },
   ];
 
-  let displayBuses = [...buses];
+  const displayBuses = useMemo(() => {
+    let list = [...buses];
 
-  if (filterType === "sleeper") {
-    displayBuses = displayBuses.filter((b) => b.comfortFactors.sleeper);
-  } else if (filterType === "ac") {
-    displayBuses = displayBuses.filter((b) => b.comfortFactors.ac);
-  }
+    if (filterType === "sleeper") {
+      list = list.filter((b) => b.comfortFactors.sleeper);
+    } else if (filterType === "ac") {
+      list = list.filter((b) => b.comfortFactors.ac);
+    }
 
-  if (sortBy === "cheap") {
-    displayBuses.sort((a, b) => a.price - b.price);
-  } else if (sortBy === "fast") {
-    displayBuses.sort((a, b) => a.durationHours - b.durationHours);
-  } else {
-    displayBuses.sort(
-      (a, b) =>
-        calculateComfortScore(b.comfortFactors) - calculateComfortScore(a.comfortFactors)
-    );
-  }
+    if (sortBy === "cheap") {
+      list.sort((a, b) => a.price - b.price);
+    } else if (sortBy === "fast") {
+      list.sort((a, b) => a.durationHours - b.durationHours);
+    } else {
+      list.sort(
+        (a, b) =>
+          calculateComfortScore(b.comfortFactors) - calculateComfortScore(a.comfortFactors)
+      );
+    }
+
+    return list;
+  }, [buses, filterType, sortBy]);
 
   return (
     <section className="section results-section">
+      {activeSearch && (
+        <div className="bus-route-banner">
+          <h2>
+            Buses from {activeSearch.fromCity} to {activeSearch.toCity}
+          </h2>
+          <p>
+            Journey date: {activeSearch.date} · Configuration: {selectedBusType}
+          </p>
+        </div>
+      )}
+
       <div className="results-controls">
         <div>
           <span className="control-label">Filter Out</span>
           <div className="control-options">
             {filterOptions.map((opt) => (
               <button
+                type="button"
                 key={opt.key}
                 className={filterType === opt.key ? "control-btn selected" : "control-btn"}
                 onClick={() => setFilterType(opt.key)}
@@ -311,6 +349,7 @@ function BusResults({ buses, onViewDetails, onSave, savedTrips }) {
           <div className="control-options">
             {sortOptions.map((opt) => (
               <button
+                type="button"
                 key={opt.key}
                 className={sortBy === opt.key ? "control-btn selected" : "control-btn"}
                 onClick={() => setSortBy(opt.key)}
@@ -325,6 +364,15 @@ function BusResults({ buses, onViewDetails, onSave, savedTrips }) {
       {displayBuses.length === 0 ? (
         <div className="no-results">
           <p>No buses found matching your criteria.</p>
+          {(activeSearch || selectedBusType !== "All") && (
+            <button
+              type="button"
+              className="bus-retry-btn"
+              onClick={onResetSearch}
+            >
+              Show All Buses
+            </button>
+          )}
         </div>
       ) : (
         <div className="bus-grid">
@@ -347,16 +395,31 @@ function BusResults({ buses, onViewDetails, onSave, savedTrips }) {
 }
 
 function BusDetails({ bus, onClose, onBook }) {
+  const closeButtonRef = useRef(null);
+  useModalAccessibility(Boolean(bus), onClose, closeButtonRef);
+
   if (!bus) return null;
 
   return (
     <div className="modal-overlay" onClick={onClose}>
-      <div className="modal-content glass-card" onClick={(e) => e.stopPropagation()}>
-        <button className="modal-close" onClick={onClose}>
+      <div
+        className="modal-content glass-card"
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="bus-details-title"
+        onClick={(e) => e.stopPropagation()}
+      >
+        <button
+          ref={closeButtonRef}
+          type="button"
+          className="modal-close"
+          onClick={onClose}
+          aria-label="Close modal"
+        >
           ✕
         </button>
 
-        <h3 className="modal-title">{bus.operator}</h3>
+        <h3 id="bus-details-title" className="modal-title">{bus.operator}</h3>
         <span className="bus-type-tag">{bus.type}</span>
 
         <div className="modal-route">
@@ -407,6 +470,7 @@ function BusDetails({ bus, onClose, onBook }) {
         </div>
 
         <button
+          type="button"
           className="search-btn"
           onClick={() => {
             onClose();
@@ -462,11 +526,14 @@ function BusBenefits() {
 // ============================================
 
 export default function Bus() {
+  const { id: routeBusId } = useParams();
   const [buses, setBuses] = useState([]);
   const [status, setStatus] = useState("loading");
   const [errorMessage, setErrorMessage] = useState("");
   const [retryCount, setRetryCount] = useState(0);
   const [selectedBus, setSelectedBus] = useState(null);
+  const [dismissedRouteId, setDismissedRouteId] = useState(null);
+  const [activeSearch, setActiveSearch] = useState(null);
   const [selectedBusType, setSelectedBusType] = useState("All");
   const [bookingTrip, setBookingTrip] = useState(null);
 
@@ -511,6 +578,38 @@ export default function Bus() {
     };
   }, [retryCount]);
 
+  const busesToShow = useMemo(() => {
+    let list = buses;
+
+    if (selectedBusType !== "All") {
+      list = list.filter((bus) => bus.type === selectedBusType);
+    }
+
+    if (activeSearch) {
+      list = list.filter(
+        (bus) =>
+          matchesPlaceQuery(bus.from, activeSearch.fromCity) &&
+          matchesPlaceQuery(bus.to, activeSearch.toCity)
+      );
+    }
+
+    return list;
+  }, [buses, selectedBusType, activeSearch]);
+
+  const routeSelectedBus =
+    routeBusId && dismissedRouteId !== routeBusId
+      ? buses.find((bus) => String(bus.id) === String(routeBusId)) || null
+      : null;
+
+  const activeModalBus = selectedBus || routeSelectedBus;
+
+  const handleCloseDetails = useCallback(() => {
+    setSelectedBus(null);
+    if (routeBusId) {
+      setDismissedRouteId(routeBusId);
+    }
+  }, [routeBusId]);
+
   const handleRetry = () => {
     setStatus("loading");
     setErrorMessage("");
@@ -519,16 +618,25 @@ export default function Bus() {
 
   const handleSearch = (searchValues) => {
     setLatestBusSearch(searchValues);
+    setActiveSearch(searchValues);
     setSelectedBusType(searchValues.busType);
     recordSearch({
       mode: "Bus",
-      from: searchValues.fromCity || "Delhi",
-      to: searchValues.toCity || "Manali",
+      from: searchValues.fromCity || "Chandigarh",
+      to: searchValues.toCity || "Delhi",
       date: searchValues.date,
       busType: searchValues.busType,
     });
-    if (buses.length > 0) {
-      recordSeenTicket(buses[0]);
+    const matched = buses.find(
+      (bus) =>
+        matchesPlaceQuery(bus.from, searchValues.fromCity) &&
+        matchesPlaceQuery(bus.to, searchValues.toCity) &&
+        (searchValues.busType === "All" || bus.type === searchValues.busType)
+    );
+    if (matched) {
+      recordSeenTicket({ ...matched, mode: "Bus", travelDate: searchValues.date });
+    } else if (buses.length > 0) {
+      recordSeenTicket({ ...buses[0], mode: "Bus", travelDate: searchValues.date });
     }
   };
 
@@ -548,13 +656,15 @@ export default function Bus() {
           to: bus.to,
           price: bus.price,
           icon: "🚌",
+          travelDate: activeSearch?.date || latestBusSearch?.date || "",
         })
       );
     }
   };
 
   const handleBook = (bus) => {
-    recordSeenTicket(bus);
+    const travelDate = activeSearch?.date || latestBusSearch?.date || "";
+    recordSeenTicket({ ...bus, mode: "Bus", travelDate });
     setBookingTrip({
       name: `${bus.operator} (${bus.type})`,
       mode: "Bus",
@@ -564,21 +674,14 @@ export default function Bus() {
       depTime: bus.departureTime,
       arrTime: bus.arrivalTime,
       classes: ["Standard Seater", "AC Sleeper"],
+      travelDate,
     });
   };
-
-  const busesToShow =
-    selectedBusType === "All"
-      ? buses
-      : buses.filter((bus) => bus.type === selectedBusType);
 
   return (
     <div className="bus-page">
       <BusHero />
-      <BusSearch
-        key={latestBusSearch ? `${latestBusSearch.fromCity}-${latestBusSearch.toCity}-${latestBusSearch.date}` : 'bus-search'}
-        onSearch={handleSearch}
-      />
+      <BusSearch onSearch={handleSearch} />
 
       {status === "loading" && (
         <section className="section results-section" aria-busy="true" aria-live="polite">
@@ -632,18 +735,24 @@ export default function Bus() {
       {status === "success" && (
         <BusResults
           buses={busesToShow}
+          activeSearch={activeSearch}
+          selectedBusType={selectedBusType}
           onViewDetails={setSelectedBus}
           onSave={handleSave}
+          onResetSearch={() => {
+            setActiveSearch(null);
+            setSelectedBusType("All");
+          }}
           savedTrips={savedTrips}
         />
       )}
 
       <BusBenefits />
 
-      {selectedBus && (
+      {activeModalBus && (
         <BusDetails
-          bus={selectedBus}
-          onClose={() => setSelectedBus(null)}
+          bus={activeModalBus}
+          onClose={handleCloseDetails}
           onBook={handleBook}
         />
       )}

@@ -1,0 +1,136 @@
+[
+  {
+    "id": 1,
+    "airline": "IndiGo",
+    "flightNumber": "6E 234",
+    "from": "Delhi",
+    "fromCode": "DEL",
+    "to": "Mumbai",
+    "toCode": "BOM",
+    "departureTime": "08:30 AM",
+    "departureHour": 8,
+    "arrivalTime": "10:40 AM",
+    "duration": "2h 10m",
+    "durationMins": 130,
+    "stops": 0,
+    "travelClass": "Economy",
+    "price": 4299,
+    "amenities": [
+      "📶 Entertainment",
+      "🍽️ Meals",
+      "🔌 Charging",
+      "🧳 Cabin Baggage"
+    ]
+  },
+  {
+    "id": 2,
+    "airline": "Air India",
+    "flightNumber": "AI 101",
+    "from": "Delhi",
+    "fromCode": "DEL",
+    "to": "Bangalore",
+    "toCode": "BLR",
+    "departureTime": "06:15 AM",
+    "departureHour": 6,
+    "arrivalTime": "09:00 AM",
+    "duration": "2h 45m",
+    "durationMins": 165,
+    "stops": 0,
+    "travelClass": "Business",
+    "price": 8999,
+    "amenities": [
+      "📶 Entertainment",
+      "🍽️ Meals",
+      "🔌 Charging",
+      "🛋️ Lounge Access"
+    ]
+  },
+  {
+    "id": 3,
+    "airline": "Vistara",
+    "flightNumber": "UK 955",
+    "from": "Mumbai",
+    "fromCode": "BOM",
+    "to": "Goa",
+    "toCode": "GOA",
+    "departureTime": "07:10 AM",
+    "departureHour": 7,
+    "arrivalTime": "08:35 AM",
+    "duration": "1h 25m",
+    "durationMins": 85,
+    "stops": 0,
+    "travelClass": "Economy",
+    "price": 2599,
+    "amenities": [
+      "🍽️ Meals",
+      "🔌 Charging",
+      "🧳 Cabin Baggage"
+    ]
+  },
+  {
+    "id": 4,
+    "airline": "SpiceJet",
+    "flightNumber": "SG 442",
+    "from": "Bangalore",
+    "fromCode": "BLR",
+    "to": "Hyderabad",
+    "toCode": "HYD",
+    "departureTime": "09:15 PM",
+    "departureHour": 21,
+    "arrivalTime": "10:35 PM",
+    "duration": "1h 20m",
+    "durationMins": 80,
+    "stops": 0,
+    "travelClass": "Economy",
+    "price": 2799,
+    "amenities": [
+      "🔌 Charging",
+      "🧳 Cabin Baggage"
+    ]
+  },
+  {
+    "id": 5,
+    "airline": "Akasa Air",
+    "flightNumber": "QP 1301",
+    "from": "Delhi",
+    "fromCode": "DEL",
+    "to": "Goa",
+    "toCode": "GOA",
+    "departureTime": "11:40 AM",
+    "departureHour": 11,
+    "arrivalTime": "02:20 PM",
+    "duration": "2h 40m",
+    "durationMins": 160,
+    "stops": 1,
+    "travelClass": "Economy",
+    "price": 4499,
+    "amenities": [
+      "📶 Entertainment",
+      "🍽️ Meals",
+      "🧳 Cabin Baggage"
+    ]
+  },
+  {
+    "id": 6,
+    "airline": "Air India",
+    "flightNumber": "AI 202",
+    "from": "Chennai",
+    "fromCode": "MAA",
+    "to": "Delhi",
+    "toCode": "DEL",
+    "departureTime": "05:50 AM",
+    "departureHour": 5,
+    "arrivalTime": "08:35 AM",
+    "duration": "2h 45m",
+    "durationMins": 165,
+    "stops": 0,
+    "travelClass": "Business",
+    "price": 9499,
+    "amenities": [
+      "📶 Entertainment",
+      "🍽️ Meals",
+      "🔌 Charging",
+      "🛋️ Lounge Access"
+    ]
+  }
+]

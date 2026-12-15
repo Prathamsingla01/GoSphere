@@ -71,6 +71,7 @@ export function AppProvider({ children }) {
       classes: ticketData.classes || (ticketData.travelClass ? [ticketData.travelClass] : ['Standard']),
       facilities: ticketData.facilities || ticketData.amenities || ['❄️ AC', '🔌 Charging'],
       score: ticketData.score?.overall || ticketData.score || 90,
+      travelDate: ticketData.travelDate || '',
       statusLabel: 'Recently Inspected Ticket',
       viewedAt: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
     };

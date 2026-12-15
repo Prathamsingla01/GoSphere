@@ -1,18 +1,58 @@
 # GoSphere 🌍
 
-GoSphere is a responsive front-end travel booking web application developed for **Front End Engineering-II (25CSE0203)**. It allows users to compare and explore three primary modes of transportation — Trains, Flights, and Buses — with interactive travel scores, route details, and booking inquiry capabilities.
+GoSphere is a responsive front-end travel aggregator web application developed for **Front End Engineering-II (25CSE0203) — Project Evaluation-III**. It lets users explore, filter, sort, shortlist, and book sample **Train**, **Flight**, and **Bus** journeys from a local JSON Server mock REST API (with a static JSON fallback for production hosting).
 
 ---
 
 ## Technologies Used
 
-- **React 19** — Functional components and hooks (`useState`, `useContext`)
-- **Vite** — Fast modern frontend build tool and dev server
-- **React Router DOM (v7)** — Client-side declarative routing and navigation
-- **React Context API** — Global state management for active travel booking inquiries
-- **Redux Toolkit & React-Redux** — Centralized state management for shortlisted / saved journeys
-- **Vanilla CSS** — Custom styling, dark mode theme, and responsive layouts
+- **React 19** — Functional components and hooks (`useState`, `useEffect`, `useContext`, `useRef`, `useMemo`, `useCallback`, `lazy`, `Suspense`)
+- **Vite 8** — Frontend build tool, dev server, and code-split production bundler
+- **React Router DOM (v7)** — Nested layout routing (`MainLayout` + `<Outlet />`), dynamic `:id` routes, and `NavLink` navigation
+- **React Context API** — `SearchContext` (shared search filters) and `AppContext` (recent searches, inspected tickets, and active booking state)
+- **Redux Toolkit & React-Redux** — Centralized shortlist state (`savedTrips`) across Train, Flight, and Bus pages
+- **JSON Server & Fetch API** — Local mock REST API (`http://localhost:3001`) with `AbortController` request cancellation and loading/empty/error/retry states
+- **Vitest & React Testing Library** — Automated unit, component, and routing tests (`5` test files, `34` tests)
+- **Vanilla CSS** — Scoped per-page styling, Flexbox/Grid layouts, and mobile-responsive design
 - **Lucide React** — Travel and UI icons
+
+---
+
+## Key Features
+
+- **Home Page (`/`)**: Hero overview, `ActiveBookingBanner` (shows active confirmed booking or an empty state until a ticket is booked/seen), and travel mode cards for Train, Flight, and Bus.
+- **Train Search (`/train`, `/train/:id`)**: Station source/destination search with swap button, manual `DD-MM-YYYY` / `YYYY-MM-DD` date validation, city filtering, `TravelScore` breakdown, sorting (Best / Fastest / Cheapest), Redux shortlist save/unsave, `:id` highlight card, and booking modal.
+- **Flight Search (`/flight`, `/flight/:id`)**: City search, passenger counter, Economy/Business class filtering, dynamic badges, sorting, accessible `FlightDetails` modal (also auto-opened via `/flight/:id`), Redux save/unsave, and booking modal.
+- **Bus Search (`/bus`, `/bus/:id`)**: Semantic search form, bus type filtering (`All`, `AC Sleeper`, `AC Seater`, `Non-AC Sleeper`), `ComfortMeter`, sorting, accessible `BusDetails` modal (also auto-opened via `/bus/:id`), Redux save/unsave, and booking modal.
+- **Shortlist & Booking Workflow**: `Navbar` displays the Redux saved-trips counter and opens `SavedTripsModal`; users can remove trips or book directly (`onBookTrip`) through `BookingForm` with client-side validation and travel date preservation.
+
+---
+
+## Project Folder Structure
+
+```text
+GoSphere/
+├── GoSphere/                   # Nested Vite + React application root
+│   ├── db.json                 # JSON Server database (trains, flights, buses)
+│   ├── vercel.json             # SPA rewrites preserving /data/*.json & assets
+│   ├── .env.example            # Example VITE_API_BASE_URL configuration
+│   ├── public/data/            # Static JSON fallback files for production
+│   │   ├── trains.json
+│   │   ├── flights.json
+│   │   └── buses.json
+│   └── src/
+│       ├── App.jsx             # Providers, lazy routes, nested MainLayout, :id routes
+│       ├── App.test.jsx
+│       ├── components/         # Shared UI & accessible modals (Navbar, Footer, BookingForm, etc.)
+│       ├── context/            # AppContext.jsx, SearchContext.jsx
+│       ├── hooks/              # useModalAccessibility.js (Escape key & focus management)
+│       ├── pages/              # Home, Train, Flight, Bus, NotFound
+│       ├── redux/              # store.js, travelSlice.js, travelSlice.test.js
+│       ├── services/           # api.js, api.test.js
+│       ├── styles/             # Home.css, Train.css, Flight.css, Bus.css (scoped styles)
+│       └── utils/              # dateUtils.js, searchUtils.js + dateUtils.test.js
+└── README.md
+```
 
 ---
 
@@ -20,7 +60,7 @@ GoSphere is a responsive front-end travel booking web application developed for 
 
 ### 1. Installation
 
-Navigate to the project directory and install the required dependencies:
+Navigate into the nested application directory and install dependencies:
 
 ```bash
 cd GoSphere
@@ -29,78 +69,62 @@ npm install
 
 ### 2. Running Locally
 
-Start the Vite development server:
+Start the JSON Server mock REST API (port `3001`) in one terminal:
+
+```bash
+npm run server
+```
+
+Start the Vite development server in a second terminal:
 
 ```bash
 npm run dev
 ```
 
-Open your browser and navigate to the local URL (typically `http://localhost:5173/`).
+Open the local URL printed by Vite (typically `http://localhost:5173/`).
 
-### 3. Production Build
+### 3. API Configuration & Production Fallback
 
-To test and compile the production bundle:
+- **Local Development**: `src/services/api.js` reads `import.meta.env.VITE_API_BASE_URL` (documented in `GoSphere/.env.example`). When unset during `npm run dev`, it defaults to `http://localhost:3001` and requests `/trains`, `/flights`, and `/buses` from JSON Server (`GoSphere/db.json`).
+- **Production Static Fallback**: In production builds without `VITE_API_BASE_URL` configured, `src/services/api.js` falls back to `/data/trains.json`, `/data/flights.json`, and `/data/buses.json` served from `GoSphere/public/data/`. Setting `VITE_API_BASE_URL` switches to a hosted REST API automatically.
+
+### 4. Testing, Linting & Production Build
+
+Run the full Vitest + React Testing Library test suite (`5` test files, `34` tests):
+
+```bash
+npm run test
+```
+
+Run ESLint:
+
+```bash
+npm run lint
+```
+
+Build the code-split production bundle:
 
 ```bash
 npm run build
 ```
 
+### 5. Vercel Deployment Configuration
+
+- Set Vercel's **Root Directory** to `GoSphere`.
+- **Build Command**: `npm run build` · **Output Directory**: `dist`.
+- `GoSphere/vercel.json` rewrites client-side routes (`/`, `/train`, `/train/:id`, `/flight`, `/flight/:id`, `/bus`, `/bus/:id`) to `/index.html` while keeping `/data/*.json` and static assets directly accessible.
+
 ---
 
-## Evaluation 2 Technical Implementation
+## Architecture Highlights (Evaluation-III)
 
-### A. Navigation & Page Structure (`react-router-dom`)
-- **Route Definitions (`GoSphere/src/App.jsx`)**: Configured with `BrowserRouter`, `Routes`, and `Route` for client-side navigation without full-page reloads.
-  - `/` — **Home Page** (`GoSphere/src/pages/Home.jsx`): Hero section, mode comparison cards, and travel assistant.
-  - `/train` — **Train Page** (`GoSphere/src/pages/Train.jsx`): Railway routes, travel score breakdown, sorting, and booking.
-  - `/flight` — **Flight Page** (`GoSphere/src/pages/Flight.jsx`): Flight search, airline cards, badges, and route modal.
-  - `/bus` — **Bus Page** (`GoSphere/src/pages/Bus.jsx`): Intercity bus schedules, comfort ratings, and boarding points.
-  - `*` — **404 Not Found Page** (`GoSphere/src/pages/NotFound.jsx`): Graceful fallback for invalid routes with a return link to Home.
-- **Shared Navigation Bar (`GoSphere/src/components/Navbar.jsx`)**: Uses `NavLink` with dynamic active class styling (`isActive`) to highlight the current page.
-
-### B. React Context API (`GoSphere/src/context/AppContext.jsx` & `GoSphere/src/context/TicketContext.jsx`)
-- **Purpose**: Global state management that dynamically handles travel reservation lifecycles across pages without prop drilling:
-  - **Before Ticket Confirmation**: Context API tracks and displays **recent searches** (`recentSearches`) and the **most recently seen / inspected ticket** (`recentSeenTicket`), with options to switch between inspected tickets or proceed with instant confirmation.
-  - **After Ticket Confirmation**: Upon completing the booking form, Context API transitions to store and display the active **confirmed reservation** (`booking`) with booking ID, passenger details, route, fare breakdown, and verifiable digital pass.
-  - **Cancellation / Reset**: Calling `cancelBooking()` clears `booking` and seamlessly restores the before-confirmation view displaying recent searches.
-- **Context Definition**: `createContext()` creates `AppContext` (aliased as `TicketContext` in `TicketContext.jsx`).
-- **Provider Component (`AppProvider`)**: Manages `booking`, `recentSearches`, `recentSeenTicket`, and `recentSeenTickets` using React `useState`, exposing:
-  - `saveBooking(bookingData)` — Confirms ticket and records reservation.
-  - `cancelBooking()` — Clears confirmed booking back to recent searches view.
-  - `recordSearch(searchData)` — Records search queries across Train, Flight, and Bus.
-  - `recordSeenTicket(ticketData)` — Records viewed/inspected journey.
-  - `selectRecentTicket(ticket)` — Switches active seen ticket preview.
-- **Application Wrapper (`GoSphere/src/App.jsx`)**: Wraps the route tree with `<AppProvider>`.
-- **Consumer Components**:
-  - `GoSphere/src/components/ActiveBookingBanner.jsx`: Uses `useContext(AppContext)` to render the dual-state ticket banner on the Home page under the Hero section.
-  - `GoSphere/src/components/Navbar.jsx`: Uses `useAppContext()` to render live Context API status badge (`👁 Recent: [Ticket]` before confirmation, `✓ Confirmed ([ID])` after confirmation).
-  - `GoSphere/src/components/BookingForm.jsx`: Calls `saveBooking()` to record confirmed client-side reservations into Context API.
-  - `GoSphere/src/pages/Train.jsx`, `GoSphere/src/pages/Flight.jsx`, `GoSphere/src/pages/Bus.jsx`: Call `recordSearch()` and `recordSeenTicket()` upon searching and viewing journeys.
-
-### C. Redux Toolkit (`GoSphere/src/redux/`)
-- **Purpose**: Manages user-shortlisted journeys across Train, Flight, and Bus options.
-- **Slice (`GoSphere/src/redux/travelSlice.js`)**: Created with `createSlice`, initial state `{ savedTrips: [] }`, and reducers:
-  - `saveTrip`: Adds a journey to the shortlist (preventing duplicates).
-  - `removeTrip`: Removes a journey by ID.
-  - `clearSavedTrips`: Empties the shortlist.
-- **Store (`GoSphere/src/redux/store.js`)**: Configured using `configureStore` with `travelReducer`.
-- **Store Provider (`GoSphere/src/App.jsx`)**: Wraps the application with `<Provider store={store}>` from `react-redux`.
-- **Reading State**: `useSelector` in `Navbar.jsx` (displays counter badge `★ Saved (N)`) and `SavedTripsModal.jsx`.
-- **Dispatching Actions**: `useDispatch` in `Train.jsx`, `Flight.jsx`, `Bus.jsx` ("★ Save" button) and `SavedTripsModal.jsx` ("Remove" / "Clear All").
-
-### D. Form Handling (`GoSphere/src/components/BookingForm.jsx`)
-- **Controlled Inputs**: Inputs for `fullName`, `email`, `phone`, `passengers`, `travelDate`, and `travelClass` are managed via React `useState`.
-- **Form Submission**: Uses `<form onSubmit={handleSubmit}>` with `e.preventDefault()` to stop browser page reloads.
-- **Client-Side Validation**:
-  - Verifies all required fields are filled.
-  - Validates email format (contains `@` and `.`).
-  - Validates phone number length (at least 10 digits).
-  - Validates positive passenger count (`passengers >= 1`).
-- **User Feedback**: Displays clear inline error messages under invalid fields, and a success confirmation message upon valid submission.
-- **Form Reset**: Automatically resets fields and updates Context API state upon successful submission.
+- **Routing & Code Splitting (`GoSphere/src/App.jsx`)**: Uses `React.lazy()` and `<Suspense>` to split `Home`, `Train`, `Flight`, `Bus`, and `NotFound` into separate chunks, nested inside `MainLayout` (`Navbar` + `<main><Outlet /></main>` + `Footer`), alongside dynamic `:id` routes (`/train/:id`, `/flight/:id`, `/bus/:id`).
+- **Context API (`SearchContext` & `AppContext`)**: `SearchContext` shares the latest search criteria for Train, Flight, and Bus; `AppContext` manages recent searches, recently inspected tickets, and active/confirmed booking details (`saveBooking`, `cancelBooking`, `recordSearch`, `recordSeenTicket`, `selectRecentTicket`).
+- **Redux Toolkit (`GoSphere/src/redux/`)**: `travelSlice` stores `savedTrips` (`saveTrip`, `removeTrip`, `clearSavedTrips`), powering shortlist buttons across pages, the `Navbar` saved counter, and `SavedTripsModal` (including booking directly from saved trips via `onBookTrip`).
+- **Custom Hooks & Performance**: `useModalAccessibility` centralizes modal Escape-key closing and focus management; `useMemo` optimizes search filtering and sorting; `useRef` manages hero scroll targets and modal focus; `useCallback` stabilizes modal callbacks.
 
 ---
 
 ## Note on Scope
 
-This is a front-end college demonstration project. Bookings and search results represent client-side simulated data; no real backend booking APIs, external payment gateways, or live airline databases are attached.
+This is an academic front-end demonstration project. All travel records in `GoSphere/db.json` and `GoSphere/public/data/*.json`, as well as bookings and search results, are client-side mock/sample data; no live airline, railway, bus, or payment APIs are connected.
